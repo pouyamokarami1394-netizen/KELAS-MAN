@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کلاس من | کلاس آنلاین</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1727;--panel:#19263a;--line:#30435e;--text:#f4f7fb;--muted:#b3c0d1;--blue:#4f8cff;--green:#24b47e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1727,#14243a);font-family:Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}
+header{padding:22px 16px;text-align:center;background:#111d30;border-bottom:1px solid var(--line)}header h1{margin:0 0 8px;font-size:26px}header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:980px;margin:20px auto;padding:0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 12px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #40536e;border-radius:10px;background:#101b2c;color:white;font-size:16px}
+button{border:0;border-radius:10px;padding:12px 16px;background:var(--blue);color:white;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 2px}
+button.green{background:var(--green)}button.secondary{background:#40536e}.note{font-size:12px;line-height:1.9;color:var(--muted)}
+.status{padding:10px;border-radius:10px;background:#102d2a;color:#a8f0d2;font-size:13px;margin-top:10px;line-height:1.8}
+#meeting{width:100%;height:min(76vh,760px);min-height:520px;background:#080d15;border-radius:12px;overflow:hidden}#meeting iframe{width:100%;height:100%;border:0}
+.hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;background:#203b35;color:#a8f0d2;border-radius:20px;padding:5px 10px;font-size:12px}
+@media(max-width:600px){header h1{font-size:22px}#meeting{height:72vh;min-height:460px}}
+</style></head><body>
+<header><h1>🎓 کلاس من</h1><p>کلاس آنلاین با تماس تصویری، صوتی و گفت‌وگوی کلاسی</p></header>
+<main>
+<section class="card" id="entry"><h2>ورود به کلاس</h2>
+<label for="personName">نام نمایشی</label><input id="personName" maxlength="40" placeholder="نام کوچک یا نام مستعار">
+<label for="role">نقش شما</label><select id="role"><option value="student">دانش‌آموز</option><option value="teacher">معلم</option></select>
+<div class="row"><button class="green" id="join">ورود به کلاس زنده</button><button class="secondary" id="copy">کپی لینک کلاس</button></div>
+<div class="status" id="status">برای ورود، نام نمایشی را بنویسید و دکمه ورود را بزنید.</div>
+<p class="note">ورود و خروج آزاد است و تأیید معلم لازم نیست. با خروج از جلسه می‌توانید بعداً دوباره با همین لینک وارد شوید.</p></section>
+<section class="card hidden" id="live"><div class="row"><h2 style="margin-left:auto">اتاق زنده کلاس</h2><span class="pill">تماس صوتی و تصویری</span><button class="secondary" id="leave">خروج از جلسه</button></div><div id="meeting"></div><p class="note">برای فعال شدن دوربین و میکروفون، وقتی مرورگر درخواست کرد اجازه بدهید. از دکمه‌های داخل جلسه برای قطع/وصل صدا و تصویر و چت استفاده کنید.</p></section>
+<section class="card"><h2>ظرفیت و نکات</h2>
+<p class="note">این نسخه برای آزمایش اتصال Jitsi است. سرویس عمومی meet.jit.si برای آزمایش و نمونه‌سازی مناسب است، اما برای کلاس دائمی ۳۶ نفره ظرفیت، کیفیت، پایداری یا رایگان‌بودن آن تضمین نشده است. برای استفاده منظم باید سرویس میزبانی جلسه با ظرفیت مناسب و تنظیمات حریم خصوصی انتخاب شود.</p>
+<p class="note">لینک این کلاس را فقط با افراد مورد اعتماد و با هماهنگی معلم/سرپرست به اشتراک بگذارید. از نام کامل، نشانی، شماره تلفن یا اطلاعات شخصی در نام نمایشی استفاده نکنید.</p></section></main>
+<script>
+const ROOM="kelas-man-pouya-classroom-7f3c9b2e";const $=id=>document.getElementById(id);let api=null;
+function status(t){$("status").textContent=t}
+function leave(){if(api){api.dispose();api=null}$("meeting").innerHTML="";$("live").classList.add("hidden");$("entry").classList.remove("hidden");status("از جلسه خارج شدید. هر زمان خواستید می‌توانید دوباره وارد شوید.")}
+function startMeeting(name){
+ $("entry").classList.add("hidden");$("live").classList.remove("hidden");$("meeting").innerHTML="";
+ const start=()=>{if(typeof JitsiMeetExternalAPI==="undefined"){leave();status("ابزار تماس بارگذاری نشد؛ اینترنت را بررسی کنید.");return}
+ api=new JitsiMeetExternalAPI("meet.jit.si",{roomName:ROOM,parentNode:$("meeting"),width:"100%",height:"100%",lang:"fa",userInfo:{displayName:name},configOverwrite:{startWithAudioMuted:true,startWithVideoMuted:true,prejoinPageEnabled:true,disableDeepLinking:true}});
+ api.addEventListener("readyToClose",leave)};
+ if(typeof JitsiMeetExternalAPI!=="undefined")start();else{let s=document.createElement("script");s.src="https://meet.jit.si/external_api.js";s.onload=start;s.onerror=()=>{leave();status("اتصال به سرویس تماس ناموفق بود؛ اینترنت را بررسی کنید.")};document.head.appendChild(s)}
+}
+$("join").onclick=()=>{let n=$("personName").value.trim();if(!n){status("لطفاً یک نام نمایشی وارد کنید.");return}startMeeting(n)};
+$("leave").onclick=leave;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);status("لینک سایت کپی شد؛ فقط با اعضای کلاس به اشتراک بگذارید.")}catch(e){status("لینک سایت را از نوار نشانی مرورگر کپی کنید.")}};
+window.addEventListener("beforeunload",()=>{if(api)api.dispose()});
+</script></body></html>
