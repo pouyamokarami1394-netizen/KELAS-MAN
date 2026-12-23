@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کلاس من | نمونه اولیه</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#19263a;--panel2:#22334c;--text:#f4f7fb;--muted:#aab8ca;--blue:#4f8cff;--green:#24b47e;--red:#e45b68}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1727,#14243a);font-family:Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}
+header{padding:22px 18px;text-align:center;background:#111d30;border-bottom:1px solid #2b3d56}
+header h1{margin:0 0 7px;font-size:26px}header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:980px;margin:22px auto;padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid #2b3d56;border-radius:16px;padding:18px;box-shadow:0 12px 30px #0003}
+h2{font-size:18px;margin:0 0 14px}.field{margin:12px 0}label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+input{width:100%;padding:12px;border:1px solid #40536e;border-radius:10px;background:#101b2c;color:white;font-size:16px}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:4px 2px}
+button.secondary{background:#40536e}button.green{background:var(--green)}button.red{background:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.note{font-size:12px;line-height:1.8;color:var(--muted)}
+.status{padding:10px;border-radius:10px;background:#102d2a;color:#a8f0d2;font-size:13px;margin-top:12px;min-height:38px}
+video{width:100%;background:#080d15;border-radius:12px;min-height:190px;max-height:300px;object-fit:cover}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#chatLog{height:180px;overflow:auto;background:#101b2c;border-radius:10px;padding:10px;font-size:13px;line-height:1.8}
+.chatrow{display:flex;gap:6px;margin-top:8px}.chatrow input{flex:1}
+#chatLog p{margin:3px 0}.muted{color:var(--muted)}
+.hidden{display:none!important}.wide{grid-column:1/-1}
+.list{padding:10px;background:#101b2c;border-radius:10px;margin:8px 0;font-size:14px}
+@media(max-width:700px){main{grid-template-columns:1fr}.wide{grid-column:auto}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 کلاس من</h1>
+  <p>نمونه اولیه کلاس آنلاین — مناسب نمایش در گوشی و کامپیوتر</p>
+</header>
+<main>
+  <section class="card">
+    <h2>ورود به کلاس</h2>
+    <div class="field"><label for="studentName">نام دانش‌آموز</label><input id="studentName" placeholder="نام خود را وارد کنید"></div>
+    <div class="field"><label for="classCode">رمز ورود کلاس</label><input id="classCode" inputmode="numeric" placeholder="رمز کلاس"></div>
+    <button class="green" id="joinBtn">درخواست ورود به کلاس</button>
+    <div class="status" id="joinStatus">برای شروع، نام و رمز کلاس را وارد کنید.</div>
+    <p class="note">در این نمونه، درخواست ورود فقط روی همین دستگاه شبیه‌سازی می‌شود. برای تأیید واقعی معلم و اتصال چند دانش‌آموز، سرور لازم است.</p>
+  </section>
+
+  <section class="card">
+    <h2>پنل معلم</h2>
+    <div id="teacherLogin">
+      <div class="field"><label for="teacherPass">رمز پنل معلم</label><input id="teacherPass" type="password" placeholder="رمز معلم"></div>
+      <button id="teacherBtn">ورود معلم</button>
+      <div class="status" id="teacherStatus">ورود معلم برای مدیریت نمونه فعال است.</div>
+    </div>
+    <div id="teacherPanel" class="hidden">
+      <div class="list">درخواست‌های ورود این دستگاه: <strong id="requestCount">۰</strong></div>
+      <div id="requestList" class="muted">هنوز درخواستی ثبت نشده است.</div>
+      <button class="secondary" id="startClass">شروع کلاس</button>
+      <button class="red" id="endClass">پایان کلاس</button>
+      <div class="status" id="classStatus">کلاس هنوز شروع نشده است.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>دوربین و میکروفون</h2>
+    <video id="localVideo" autoplay playsinline muted></video>
+    <div class="actions">
+      <button class="green" id="cameraBtn">روشن کردن دوربین</button>
+      <button class="secondary" id="micBtn">فعال کردن میکروفون</button>
+      <button class="red" id="stopBtn">قطع رسانه‌ها</button>
+    </div>
+    <div class="status" id="mediaStatus">برای اجازه دسترسی، دکمه دوربین یا میکروفون را بزنید.</div>
+    <p class="note">مرورگر برای دوربین و میکروفون معمولاً به HTTPS یا localhost نیاز دارد. این بخش فقط تصویر و صدای همین دستگاه را فعال می‌کند و هنوز تماس گروهی نیست.</p>
+  </section>
+
+  <section class="card">
+    <h2>گفت‌وگوی کلاسی</h2>
+    <div id="chatLog"><p class="muted">پیام‌های آزمایشی فقط در همین صفحه نمایش داده می‌شوند.</p></div>
+    <div class="chatrow"><input id="chatInput" placeholder="پیام خود را بنویسید"><button id="sendBtn">ارسال</button></div>
+    <p class="note">برای چت واقعی بین افراد، ذخیره پیام و همگام‌سازی سرور لازم است.</p>
+  </section>
+  <section class="card wide">
+    <h2>وضعیت و امکانات نسخه واقعی</h2>
+    <p class="note">این فایل، رابط اولیه قابل اجراست. هنوز سرور، لینک دعوت واقعی، تماس تصویری/صوتی بین ۳۶ نفر، چت همگام، فهرست کاربران آنلاین و تأیید ورود از راه دور به آن متصل نشده‌اند. برای راه‌اندازی این موارد باید سرویس ارتباط زنده و بخش پشتیبان امن اضافه شود.</p>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let stream=null, teacher=false, requests=[];
+function msg(id,text){$(id).textContent=text}
+$('joinBtn').onclick=()=>{
+ const name=$('studentName').value.trim(), code=$('classCode').value.trim();
+ if(!name||!code){msg('joinStatus','لطفاً نام و رمز کلاس را وارد کنید.');return}
+ if(code!=='987654321'){msg('joinStatus','رمز کلاس نادرست است.');return}
+ requests.push(name);msg('joinStatus','درخواست ورود شما ثبت شد؛ در نسخه واقعی باید معلم آن را تأیید کند.');
+ $('requestCount').textContent=String(requests.length);
+ if(teacher) renderRequests();
+};
+$('teacherBtn').onclick=()=>{
+ if($('teacherPass').value==='11223344'){
+  teacher=true;$('teacherLogin').classList.add('hidden');$('teacherPanel').classList.remove('hidden');renderRequests();
+ }else msg('teacherStatus','رمز معلم نادرست است.');
+};
+function renderRequests(){
+ const box=$('requestList');box.innerHTML='';
+ if(!requests.length){box.textContent='هنوز درخواستی ثبت نشده است.';return}
+ requests.forEach((name,i)=>{
+  const row=document.createElement('div');row.className='list';
+  const t=document.createElement('span');t.textContent=name+' — درخواست ورود ';
+  const b=document.createElement('button');b.className='green';b.textContent='تأیید آزمایشی';
+  b.onclick=()=>{t.textContent=name+' — تأیید شد (فقط نمایشی)';b.remove()};
+  row.append(t,b);box.append(row);
+ });
+}
+$('startClass').onclick=()=>msg('classStatus','کلاس در این نمونه شروع شد. برای پخش زنده واقعی سرور لازم است.');
+$('endClass').onclick=()=>msg('classStatus','کلاس در این نمونه پایان یافت.');
+async function enableMedia(kind){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error('این مرورگر یا روش باز کردن فایل از دوربین پشتیبانی نمی‌کند. فایل را با HTTPS یا localhost باز کنید.');
+  if(!stream) stream=await navigator.mediaDevices.getUserMedia({video:kind==='video',audio:kind==='audio'});
+  else {
+   const needVideo=kind==='video'&&!stream.getVideoTracks().length;
+   const needAudio=kind==='audio'&&!stream.getAudioTracks().length;
+   if(needVideo||needAudio){
+    const extra=await navigator.mediaDevices.getUserMedia({video:needVideo,audio:needAudio});
+    extra.getTracks().forEach(t=>stream.addTrack(t));
+   }
+  }
+  $('localVideo').srcObject=stream;
+  msg('mediaStatus','دسترسی رسانه‌ای فعال شد. این فقط پیش‌نمایش/دسترسی همین دستگاه است.');
+ }catch(e){msg('mediaStatus','خطا: '+e.message)}
+}
+$('cameraBtn').onclick=()=>enableMedia('video');
+$('micBtn').onclick=()=>enableMedia('audio');
+$('stopBtn').onclick=()=>{
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ $('localVideo').srcObject=null;msg('mediaStatus','دوربین و میکروفون قطع شدند.');
+};
+$('sendBtn').onclick=sendChat;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+function sendChat(){
+ const input=$('chatInput'),value=input.value.trim();if(!value)return;
+ const p=document.createElement('p');p.textContent='شما: '+value;$('chatLog').append(p);$('chatLog').scrollTop=$('chatLog').scrollHeight;input.value='';
+}
+</script>
+</body>
+</html>
